@@ -1,7 +1,7 @@
 // src/Firebase/notasService.ts
-import { doc, setDoc } from 'firebase/firestore';
-import { db } from './firebaseConfig';
-import { getAuth } from 'firebase/auth';
+
+import firestore from '@react-native-firebase/firestore'; // ✅ SDK nativo para Firestore
+import auth from '@react-native-firebase/auth'; // ✅ SDK nativo para Auth
 
 /**
  * Guarda los datos de la nota diaria en Firestore
@@ -22,21 +22,26 @@ export const guardarNotaDiaria = async ({
   sintomas?: Record<string, number>;
   animo?: string;
 }) => {
-  const auth = getAuth();
-  const user = auth.currentUser;
+  // ✅ Obtenemos el usuario actual desde Firebase Auth
+  const user = auth().currentUser;
   if (!user) return;
 
-  const ref = doc(db, 'usuarios', user.uid, 'notas', fecha);
+  // ✅ Referencia al documento de la nota en Firestore
+  const ref = firestore()
+    .collection('usuarios')
+    .doc(user.uid)
+    .collection('notas')
+    .doc(fecha);
 
-  await setDoc(
-    ref,
+  // ✅ Guardamos los datos con merge para no sobrescribir
+  await ref.set(
     {
       ...(startPeriod !== undefined && { startPeriod }),
       ...(bleedingRating !== undefined && { bleedingRating }),
       ...(endPeriod !== undefined && { endPeriod }),
       ...(sintomas && { sintomas }),
       ...(animo && { animo }),
-      timestamp: Date.now(),
+      timestamp: firestore.Timestamp.now(), // ✅ Marca de tiempo nativa
     },
     { merge: true }
   );

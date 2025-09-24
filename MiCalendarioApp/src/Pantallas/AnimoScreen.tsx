@@ -29,9 +29,9 @@ const MOODS = [
 const AnimoScreen = ({ navigation }: any) => {
   const { nota, setNota } = useNota(); // 🧠 Accede al estado global de nota
 
-  // Función que se ejecuta al seleccionar un estado de ánimo
+  // ✅ Función que se ejecuta al seleccionar un estado de ánimo
   const selectMood = (key: string) => {
-    setNota({ animo: key }); // 🧠 Guarda el estado de ánimo en el contexto
+    setNota({ ...nota, animo: key }); // ✅ Enviamos un objeto directamente
     navigation.goBack(); // 🔙 Regresa a la pantalla anterior (NotasScreen)
   };
 

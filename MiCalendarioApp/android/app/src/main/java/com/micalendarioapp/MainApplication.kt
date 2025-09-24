@@ -10,6 +10,9 @@ import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
 
+// ✅ Importa el helper para notificaciones
+import com.dieam.reactnativepushnotification.modules.RNPushNotificationHelper
+
 class MainApplication : Application(), ReactApplication {
 
   override val reactNativeHost: ReactNativeHost =
@@ -34,5 +37,8 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     loadReactNative(this)
+
+    //  Inicializa el canal de notificación
+    //RNPushNotificationHelper.createDefaultChannels(this)
   }
 }

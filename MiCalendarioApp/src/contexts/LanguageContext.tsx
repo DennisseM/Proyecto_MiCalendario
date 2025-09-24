@@ -15,7 +15,7 @@ changeLanguage: (lng: Language) => void,
 }| null> (null);
 
 export const LanguageProvider = ({children}: {children: React.ReactNode})=> {
-    const [language, setLanguage] = useState<Language>("en");
+    const [language, setLanguage] = useState<Language>("es");
 
     useEffect(()=>{
         const loadLanguage = async () => {

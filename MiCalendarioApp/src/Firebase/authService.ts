@@ -1,49 +1,42 @@
-// src/Firebase/authService.ts
-
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  User,
-} from 'firebase/auth';
-import { auth, db } from './firebaseConfig';
-import { doc, setDoc } from 'firebase/firestore';
+import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import firestore from '@react-native-firebase/firestore';
 
 /**
- * Registra al usuario en Auth, guarda su perfil en Firestore
- * y devuelve el objeto User ya autenticado.
+ * Registra un nuevo usuario en Firebase Auth y guarda su perfil en Firestore.
  */
-export const registrarUsuario = async (
+export async function registrarUsuario(
   correo: string,
   contraseña: string,
   nombre: string,
-  edad: number
-): Promise<User> => {
-  const userCredential = await createUserWithEmailAndPassword(auth, correo, contraseña);
-  const user = userCredential.user;
+  edad: number,
+  duracionPeriodo: number,
+  ultimaMenstruacion: Date | null
+): Promise<FirebaseAuthTypes.UserCredential> {
+  const credenciales = await auth().createUserWithEmailAndPassword(correo, contraseña);
+  const uid = credenciales.user.uid;
 
-  // 🔥 No atrapamos errores aquí
-  await setDoc(doc(db, 'usuarios', user.uid), {
+  const perfil = {
     nombre,
+    correo,
     edad,
-    email: correo,
-    creadoEn: new Date(),
-  });
+    duracionPeriodo,
+    duracionCiclo: 28,
+    ultimaMenstruacion: ultimaMenstruacion?.toISOString().split('T')[0] ?? null,
+    creadoEn: firestore.Timestamp.now(),
+  };
 
-  return user;
-};
+  await firestore().collection('usuarios').doc(uid).set(perfil);
+
+  return credenciales;
+}
 
 /**
- * Inicia sesión con correo y contraseña
- * y devuelve el objeto User autenticado.
+ * Inicia sesión con correo y contraseña usando Firebase Auth.
  */
 export const iniciarSesion = async (
   correo: string,
   contraseña: string
-): Promise<User> => {
-  const credenciales = await signInWithEmailAndPassword(
-    auth,
-    correo,
-    contraseña
-  );
-  return credenciales.user;
+): Promise<FirebaseAuthTypes.User> => {
+  const resultado = await auth().signInWithEmailAndPassword(correo, contraseña);
+  return resultado.user;
 };

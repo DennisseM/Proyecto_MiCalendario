@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 
-// Tipo de datos que componen una nota diaria
-type NotaData = {
+// ✅ Tipo de datos que componen una nota diaria
+export type NotaData = {
   startPeriod?: boolean;
   bleedingRating?: number;
   endPeriod?: boolean;

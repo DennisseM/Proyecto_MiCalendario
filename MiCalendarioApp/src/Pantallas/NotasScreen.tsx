@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  Alert,
 } from 'react-native';
 // Importa el sistema de traducciones para mostrar textos en el idioma activo
 import { i18n } from '../contexts/LanguageContext';
@@ -37,9 +38,16 @@ const NotasScreen = ({ navigation }: any) => {
   // 🔒 Función para guardar los datos en Firestore y desactivar el botón
   const guardarNota = async () => {
     const fecha = new Date().toISOString().split('T')[0]; // Formato YYYY-MM-DD
-    await guardarNotaDiaria({ fecha, ...nota }); // Guarda todos los datos del contexto
-    setGuardado(true); // Desactiva el botón
-    resetNota(); // Limpia el contexto para evitar duplicados
+
+    try {
+      await guardarNotaDiaria({ fecha, ...nota }); // Guarda todos los datos del contexto
+      setGuardado(true); // Desactiva el botón
+      resetNota(); // Limpia el contexto para evitar duplicados
+      Alert.alert(i18n.t('noteSaved'), i18n.t('noteSavedMessage'));
+    } catch (error: any) {
+      console.error('[Notas] Error al guardar nota:', error.message);
+      Alert.alert(i18n.t('error'), i18n.t('noteSaveError'));
+    }
   };
 
   // Renderiza la interfaz de la pantalla

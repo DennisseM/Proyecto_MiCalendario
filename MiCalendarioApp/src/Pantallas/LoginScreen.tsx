@@ -5,12 +5,13 @@ import CustomButton from '../Componentes/CustomButton';
 import { useAuth } from '../contexts/AuthContext';
 import { i18n, useLanguage } from "../contexts/LanguageContext";
 
-// Importamos la función de login desde Firebase
+// ✅ Importamos la función corregida de login
 import { iniciarSesion } from '../Firebase/authService';
 
 const LoginScreen = ({ navigation }: any) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
   const { setUser } = useAuth();
   const { changeLanguage, language } = useLanguage();
 
@@ -21,19 +22,17 @@ const LoginScreen = ({ navigation }: any) => {
         return;
       }
 
-      const firebaseUser = await iniciarSesion(email, password);
+      const usuario = await iniciarSesion(email, password);
 
-      // Verificamos que el usuario exista y tenga UID
-      if (!firebaseUser || !firebaseUser.uid) {
+      if (!usuario || !usuario.uid) {
         Alert.alert('Error inesperado', 'No se pudo obtener el usuario. Intenta de nuevo.');
         return;
       }
 
-      // Guardamos el usuario completo en el contexto
       setUser({
-        uid: firebaseUser.uid,
-        email: firebaseUser.email,
-        displayName: firebaseUser.displayName || null,
+        uid: usuario.uid,
+        email: usuario.email,
+        displayName: usuario.displayName || null,
       });
 
       navigation.navigate('HomeScreen');
@@ -46,9 +45,11 @@ const LoginScreen = ({ navigation }: any) => {
   const handleRegistro = () => {
     navigation.navigate('RegistroScreen');
   };
+
   const handleOlvContraseña = () => {
     navigation.navigate('RecuperarContraseniaScreen');
   };
+
   const handleOlvIdiomas = () => {
     navigation.navigate('IdiomasScreen');
   };
@@ -57,6 +58,7 @@ const LoginScreen = ({ navigation }: any) => {
     <View style={styles.container}>
       <Image source={require('../assets/images/sakura3.jpg')} style={styles.fondo} />
       <Image source={require('../assets/images/gatitodormido.png')} style={styles.gatito} />
+
       <Text style={styles.title}>{i18n.t("alreadyHaveAccount")} 🌸</Text>
       <Text style={styles.title}>{i18n.t("enterHere")}</Text>
 

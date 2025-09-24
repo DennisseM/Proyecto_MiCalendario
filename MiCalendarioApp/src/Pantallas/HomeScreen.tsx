@@ -5,56 +5,61 @@ import CustomInput from '../Componentes/CustomInput';
 import CustomButton from '../Componentes/CustomButton';
 import { i18n, useLanguage } from "../contexts/LanguageContext";
 
-
-const HomeScreen = ({navigation}: any) => {
+const HomeScreen = ({ navigation }: any) => {
   // Obtiene el usuario autenticado
   const { user } = useAuth();
   const { changeLanguage, language } = useLanguage();
-  //const [email, setEmail] = useState('');
-  //Funcion que navega a la pantalla de ingreso
+
+  // Funciones de navegación
   const handleIngreso = () => {
-      navigation.navigate('LoginScreen');
+    navigation.navigate('LoginScreen');
   };
   const handleCalendario = () => {
-      navigation.navigate('CalendarioScreen');
+    navigation.navigate('CalendarioScreen');
   };
-   const handlePerfil = () => {
-      navigation.navigate('PerfilScreen');
+  const handlePerfil = () => {
+    navigation.navigate('PerfilScreen');
   };
   const handleHistorial = () => {
-      navigation.navigate('HistorialScreen');
+    navigation.navigate('HistorialScreen');
   };
 
   return (
     <View style={styles.container}>
-      {/*Titulo*/}
-      <Text style={styles.title}>{i18n.t("welcomeText")}🌸 {user?.email}</Text>
-      {/*Fondo decorativo*/}
-      <Image source={require ('../assets/images/sakura3.jpg')} style= {styles.fondo}/>
-      {/*Gatito mascota*/}
-      <Image source={require ('../assets/images/gatito.png')} style= {styles.gatito}/>
-      {/*Botones*/}      
+      {/* Título con saludo */}
+      <Text style={styles.title}>
+        {user?.email
+          ? `${i18n.t("welcomeText")} 🌸 ${user.email}`
+          : i18n.t("sessionClosed")}
+      </Text>
+
+      {/* Fondo decorativo */}
+      <Image source={require('../assets/images/sakura3.jpg')} style={styles.fondo} />
+
+      {/* Gatito mascota */}
+      <Image source={require('../assets/images/gatito.png')} style={styles.gatito} />
+
+      {/* Botones de navegación */}
       <CustomButton title={i18n.t('calendar')} onPress={handleCalendario} />
       <CustomButton title={i18n.t('history')} onPress={handleHistorial} />
       <CustomButton title={i18n.t('profile')} onPress={handlePerfil} />
     </View>
   );
 };
-//Estilos visuales
+
+// Estilos visuales
 const styles = StyleSheet.create({
   container: {
     padding: 24,
     flex: 1,
     justifyContent: 'center',
     backgroundColor: '#fff',
-    position: 'relative',//Hace que el fondo se quede atras
+    position: 'relative', // Hace que el fondo se quede atrás
   },
   fondo: {
-    
-    ...StyleSheet.absoluteFillObject,//Hace que la imagen ocupe toda la pantalla
+    ...StyleSheet.absoluteFillObject, // Hace que la imagen ocupe toda la pantalla
     resizeMode: 'cover',
     opacity: 0.4, // Ajuste de opacidad
-    
   },
   title: {
     fontSize: 22,

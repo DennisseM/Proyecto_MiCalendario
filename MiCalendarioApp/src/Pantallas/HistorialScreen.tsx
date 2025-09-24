@@ -2,109 +2,108 @@ import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  FlatList,
-  TouchableOpacity,
   StyleSheet,
-  Alert,
   Image,
+  TouchableOpacity,
+  ScrollView,
 } from 'react-native';
 import { i18n } from '../contexts/LanguageContext';
-import { db } from '../Firebase/firebaseConfig';
-import { getAuth } from 'firebase/auth';
-import { collection, getDocs } from 'firebase/firestore';
+import firestore from '@react-native-firebase/firestore';
+import auth from '@react-native-firebase/auth';
 
 const HistorialNotasScreen = () => {
   const [notas, setNotas] = useState<{ fecha: string; data: any }[]>([]);
+  const [expandida, setExpandida] = useState<string | null>(null);
 
-  // Carga las notas del usuario activo
   useEffect(() => {
     const cargarNotas = async () => {
-      const auth = getAuth();
-      const user = auth.currentUser;
+      const user = auth().currentUser;
       if (!user) return;
 
-      const ref = collection(db, 'usuarios', user.uid, 'notas');
-      const snapshot = await getDocs(ref);
+      const ref = firestore()
+        .collection('usuarios')
+        .doc(user.uid)
+        .collection('notas');
+
+      const snapshot = await ref.get();
 
       const lista = snapshot.docs.map((doc) => ({
         fecha: doc.id,
         data: doc.data(),
       }));
 
-      // Ordena por fecha descendente
       lista.sort((a, b) => b.fecha.localeCompare(a.fecha));
-
       setNotas(lista);
     };
 
     cargarNotas();
   }, []);
 
-  // Muestra los detalles de una nota en un mensaje
-  const mostrarDetalle = (nota: any, fecha: string) => {
-    const {
-      startPeriod,
-      bleedingRating,
-      endPeriod,
-      animo,
-      sintomas,
-    } = nota;
-
-    const sintomasTexto = sintomas
-      ? Object.entries(sintomas)
-          .map(([key, val]) => `${i18n.t(key)}: ${val}★`)
-          .join('\n')
-      : i18n.t('noSymptoms');
-
-    Alert.alert(
-      `${fecha}`,
-      `
-${i18n.t('startPeriod')}: ${startPeriod ? '✅' : '❌'}
-${i18n.t('bleeding')}: ${bleedingRating || '-'}★
-${i18n.t('endPeriod')}: ${endPeriod ? '✅' : '❌'}
-${i18n.t('mood')}: ${animo ? i18n.t(animo) : i18n.t('noMood')}
-${i18n.t('symptoms')}:\n${sintomasTexto}
-      `.trim()
-    );
+  const renderEstrellas = (cantidad: number) => {
+    return '⭐'.repeat(cantidad);
   };
 
   return (
-    <View style={styles.container}>
-      {/* Imagen decorativa de fondo */}
+    <ScrollView contentContainerStyle={styles.container}>
       <Image source={require('../assets/images/sakura3.jpg')} style={styles.fondo} />
-
-      {/* Título */}
+      <Image source={require('../assets/images/gatito_caja.png')} style={styles.gatito} />
       <Text style={styles.title}>{i18n.t('noteHistory')}</Text>
 
-      {/* Lista de fechas con flechita */}
-      <FlatList
-        data={notas}
-        keyExtractor={(item) => item.fecha}
-        renderItem={({ item }) => {
-          const [y, m, d] = item.fecha.split('-');
-          const fechaFormateada = `${parseInt(d)}/${parseInt(m)}/${y}`;
-          return (
-            <TouchableOpacity
-              style={styles.item}
-              onPress={() => mostrarDetalle(item.data, fechaFormateada)}
-            >
+      {notas.map((item) => {
+        const [y, m, d] = item.fecha.split('-');
+        const fechaFormateada = `${parseInt(d)}/${parseInt(m)}/${y}`;
+        const esExpandida = expandida === item.fecha;
+        const nota = item.data;
+
+        return (
+          <TouchableOpacity
+            key={item.fecha}
+            style={styles.card}
+            onPress={() => setExpandida(esExpandida ? null : item.fecha)}
+            activeOpacity={0.8}
+          >
+            <View style={styles.header}>
               <Text style={styles.fecha}>{fechaFormateada}</Text>
-              <Text style={styles.flecha}>→</Text>
-            </TouchableOpacity>
-          );
-        }}
-        contentContainerStyle={styles.content}
-      />
-    </View>
+              <Text style={styles.flecha}>{esExpandida ? '▼' : '▶'}</Text>
+            </View>
+
+            {esExpandida && (
+              <View style={styles.detalle}>
+                <Text style={styles.item}>
+                  {i18n.t('startPeriod')}: {nota.startPeriod ? '✅' : '❌'}
+                </Text>
+                <Text style={styles.item}>
+                  {i18n.t('bleeding')}: {nota.bleedingRating ? renderEstrellas(nota.bleedingRating) : '-'}
+                </Text>
+                <Text style={styles.item}>
+                  {i18n.t('endPeriod')}: {nota.endPeriod ? '✅' : '❌'}
+                </Text>
+                <Text style={styles.item}>
+                  {i18n.t('mood')}: {nota.animo ? i18n.t(nota.animo) : i18n.t('noMood')}
+                </Text>
+
+                {nota.sintomas ? (
+                  Object.entries(nota.sintomas).map(([key, val]: any) => (
+                    <Text key={key} style={styles.item}>
+                      {i18n.t(key)}: {renderEstrellas(val)}
+                    </Text>
+                  ))
+                ) : (
+                  <Text style={styles.item}>{i18n.t('noSymptoms')}</Text>
+                )}
+              </View>
+            )}
+          </TouchableOpacity>
+        );
+      })}
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    padding: 24,
+    padding: 16,
     backgroundColor: '#fff',
-    position: 'relative',
   },
   fondo: {
     ...StyleSheet.absoluteFillObject,
@@ -112,29 +111,45 @@ const styles = StyleSheet.create({
     opacity: 0.3,
   },
   title: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
     marginBottom: 16,
     textAlign: 'center',
-    color: '#e91e63',
+    color: '#93659cff', // ✅ Lila
   },
-  content: {
-    paddingBottom: 24,
+  card: {
+    backgroundColor: '#dfdff7',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    elevation: 3,
   },
-  item: {
+  header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderColor: '#ddd',
   },
   fecha: {
     fontSize: 16,
+    fontWeight: 'bold',
+    color: '#93659cff',
   },
   flecha: {
     fontSize: 18,
-    color: '#888',
+    color: '#93659cff',
   },
+  detalle: {
+    marginTop: 12,
+  },
+  item: {
+    fontSize: 14,
+    color: '#333',
+    marginBottom: 4,
+  },
+  gatito: {
+    width: 140,
+    height: 140,
+    alignSelf: 'center',
+    marginBottom: 20,},
 });
 
 export default HistorialNotasScreen;
