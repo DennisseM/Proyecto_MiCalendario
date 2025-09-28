@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  StyleSheet,
-  Text,
-  Image,
-  Alert,
-  LogBox,
-  ScrollView,
-} from 'react-native';
+import {  View,  StyleSheet,  Text,  Image,  Alert,  LogBox,  ScrollView,} from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import auth from '@react-native-firebase/auth';
 import { i18n } from '../contexts/LanguageContext';
